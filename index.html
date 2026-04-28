@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Felicidades Ernestutu</title>
+    <style>
+        /* --- ESTILOS GENERALES --- */
+        body {
+            margin: 0; padding: 0; overflow: hidden;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #000; color: white;
+        }
+        
+        .pantalla {
+            position: absolute; top: 0; left: 0; width: 100vw; height: 100vh;
+            display: none; 
+            flex-direction: column; justify-content: center; align-items: center;
+            background-size: cover; background-position: center;
+            transition: transform 1.2s cubic-bezier(0.25, 1, 0.5, 1), opacity 1s ease-in-out;
+            transform-origin: center center; 
+        }
+        .activa { display: flex; opacity: 1; transform: scale(1); }
+        
+        .zoom-in { transform: scale(6); opacity: 0; }
+
+        /* --- CAJAS DE DIÁLOGO --- */
+        .caja-dialogo {
+            position: absolute; bottom: 10%; width: 80%; max-width: 800px;
+            height: 10%;
+            background: rgba(0, 0, 0, 0.5); border: 2px solid #d4af37; 
+            border-radius: 10px; padding: 30px; box-shadow: 0 0 20px rgba(212, 175, 55, 0.3);
+            text-align: center; z-index: 100;
+        }
+        
+        /* Caja especial para el menú centrado */
+        .caja-menu {
+            background: rgba(0, 0, 0, 0.85); border: 2px solid #d4af37; 
+            border-radius: 10px; padding: 30px; box-shadow: 0 0 20px rgba(212, 175, 55, 0.3);
+            text-align: center; width: 90%; max-width: 400px;
+        }
+
+        .texto-narrativa { font-size: 1.5rem; line-height: 1.5; min-height: 80px; }
+        
+        .btn-siguiente {
+            margin-top: 5px; padding: 10px 30px; font-size: 1.2rem;
+            background: #d4af37; color: black; border: none; border-radius: 5px;
+            cursor: pointer; font-weight: bold; transition: all 0.2s;
+        }
+        .btn-siguiente:hover { transform: scale(1.05); }
+        .btn-completado { background: #28a745 !important; color: white !important; }
+
+        /* --- MAPAS Y PINES --- */
+        #pantalla-mapa, #pantalla-tributos { background-image: url('assets/mapa_mundo.jpg'); }
+        #pantalla-mapa-cuba { background-image: url('assets/mapa_cuba.jpg'); }
+        
+        .pin {
+            position: absolute; width: 15px; height: 15px;
+            background: red; border-radius: 50%; border: 3px solid white;
+            cursor: pointer; box-shadow: 0 0 15px red;
+            animation: latido 1.5s infinite; display: none; 
+        }
+        .pin-etiqueta {
+            position: absolute; top: -30px; left: -50%; width: 110px;
+            background: black; color: white; padding: 5px; border-radius: 5px;
+            font-size: 0.8rem; text-align: center; pointer-events: none; 
+            box-shadow: 0 2px 5px rgba(0,0,0,0.5);
+        }
+        @keyframes latido {
+            0% { transform: scale(1); box-shadow: 0 0 10px red; }
+            50% { transform: scale(1.3); box-shadow: 0 0 20px red; }
+            100% { transform: scale(1); box-shadow: 0 0 10px red; }
+        }
+
+        /* !!! AQUÍ ESTÁ LA SOLUCIÓN A LAS FOTOS !!! */
+        .fondo-slideshow {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            /* contain asegura que la foto se vea COMPLETA sin importar su tamaño o forma */
+            object-fit: contain; 
+            object-position: center; /* La mantiene bien centrada */
+            z-index: -1; 
+            opacity: 0.75; /* Brillo ajustado para que se vea mejor */
+            transition: opacity 0.5s ease-in-out; 
+        }
+
+        /* --- MODALES CRISTAL (Video y Menús) --- */
+        .modal-cristal {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: rgba(15, 10, 0, 0.75); 
+            backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);
+            z-index: 200; display: flex; justify-content: center; align-items: center; flex-direction: column;
+            opacity: 0; visibility: hidden; pointer-events: none;
+            transition: opacity 0.4s ease-in-out, visibility 0.4s;
+        }
+        .modal-cristal.mostrar { opacity: 1; visibility: visible; pointer-events: auto; }
+        
+        #reproductor { 
+            width: 80%; max-height: 80vh; border-radius: 10px; 
+            border: 2px solid #d4af37; box-shadow: 0 0 40px rgba(212, 175, 55, 0.3); background-color: black; 
+        }
+        
+        .btn-cerrar { 
+            margin-top: 25px; background: transparent; color: #d4af37; padding: 10px 30px; 
+            border: 2px solid #d4af37; cursor: pointer; border-radius: 30px; font-size: 1.2rem; 
+            font-weight: bold; transition: all 0.3s ease;
+        }
+        .btn-cerrar:hover { background: #d4af37; color: black; box-shadow: 0 0 15px rgba(212, 175, 55, 0.6); transform: scale(1.05); }
+
+        #btn-final { display: none; background: #28a745; margin-top: 20px; border-color: #28a745; color: white;}
+
+        /* --- BOTÓN DE MÚSICA --- */
+        #btn-musica {
+            position: fixed; bottom: 20px; right: 20px; z-index: 999; 
+            background: #d4af37; color: black; border: 2px solid white; border-radius: 30px;
+            padding: 10px 20px; font-size: 1rem; font-weight: bold; cursor: pointer;
+            box-shadow: 0 0 15px rgba(0,0,0,0.8); transition: transform 0.2s, background 0.2s;
+        }
+        #btn-musica:hover { transform: scale(1.05); background: #f0c954; }
+
+    </style>
+</head>
+<body>
+
+    <audio id="musica-fondo" loop>
+        <source src="assets/musica.mp3" type="audio/mpeg">
+    </audio>
+
+    <button id="btn-musica" onclick="toggleMusica()">🎵 Reproducir Música</button>
+
+    <div id="pantalla-mapa" class="pantalla activa">
+        <div id="pin-cuba-intro" class="pin" style="top: 38%; left: 25.5%;" onclick="irAMapaCuba(this)">
+            <div class="pin-etiqueta">Cuba</div>
+        </div>
+        <div class="caja-dialogo">
+            <div id="texto-intro" class="texto-narrativa"></div>
+            <button id="btn-intro" class="btn-siguiente" onclick="avanzarIntro()">Siguiente ➔</button>
+        </div>
+    </div>
+
+    <div id="pantalla-mapa-cuba" class="pantalla">
+        <h1 id="titulo-cuba" style="position: absolute; top: 5%; background: rgba(0,0,0,0.7); padding: 15px; border-radius: 10px; transition: opacity 0.5s;">Su tierra natal...</h1>
+        <div id="pin-caimito-intro" class="pin" style="display:block; top: 22%; left: 20%;" onclick="irACaimito(this)">
+            <div class="pin-etiqueta">Caimito, Artemisa</div>
+        </div>
+    </div>
+
+    <div id="pantalla-caimito" class="pantalla">
+        <img id="fondo-caimito" class="fondo-slideshow" src="" alt="Fondo Caimito">
+        <div class="caja-dialogo">
+            <div id="texto-caimito" class="texto-narrativa"></div>
+            <button id="btn-caimito" class="btn-siguiente" onclick="avanzarCaimito()">Siguiente ➔</button>
+        </div>
+    </div>
+
+    <div id="pantalla-bejucal" class="pantalla">
+        <img id="fondo-bejucal" class="fondo-slideshow" src="" alt="Fondo Bejucal">
+        <div class="caja-dialogo">
+            <div id="texto-bejucal" class="texto-narrativa"></div>
+            <button id="btn-bejucal" class="btn-siguiente" onclick="avanzarBejucal()">Siguiente ➔</button>
+        </div>
+    </div>
+
+    <div id="pantalla-tributos" class="pantalla">
+        <h1 id="titulo-tributos" style="position: absolute; top: 5%; background: rgba(0,0,0,0.7); padding: 15px; border-radius: 10px; transition: opacity 0.5s;">El amor cruza fronteras...</h1>
+        
+        <div id="pin-madrid" class="pin" style="display:block; top: 26%; left: 46.8%;" onclick="verVideo(this, 'madrid', 'assets/video_hija.mp4')"><div class="pin-etiqueta">Madrid (España)</div></div>
+        <div id="pin-calabria" class="pin" style="display:block; top: 26.5%; left: 53%;" onclick="verVideo(this, 'calabria', 'assets/video_italia.mp4')"><div class="pin-etiqueta">Calabria (Italia)</div></div>
+        <div id="pin-texas" class="pin" style="display:block; top: 32%; left: 19.5%;" onclick="verVideo(this, 'texas', 'assets/video_madre.mp4')"><div class="pin-etiqueta">Texas (EU)</div></div>
+        <div id="pin-canada" class="pin" style="display:block; top: 23%; left: 26%;" onclick="verVideo(this, 'canada', 'assets/video_canada.mp4')"><div class="pin-etiqueta">Toronto (Canadá)</div></div>
+        
+        <div id="pin-cuba-tributos" class="pin" style="display:block; top: 39%; left: 25%;" onclick="abrirMenuCuba()">
+            <div class="pin-etiqueta">Cuba (3 Destinos)</div>
+        </div>
+
+        <button id="btn-final" class="btn-siguiente" onclick="irAFinal()">¡Esto no termina aquí! ➔</button>
+    </div>
+
+    <div id="modal-menu-cuba" class="modal-cristal">
+        <div class="caja-menu">
+            <h2 style="margin-top: 0; color: #d4af37;">Familia e Historia en Cuba</h2>
+            <p style="margin-bottom: 20px; font-size: 0.9rem;">Elige un destino para ver el mensaje.</p>
+            
+            <button id="btn-menu-habana" class="btn-siguiente" style="width: 100%; margin: 8px 0;" onclick="lanzarDesdeMenu('habana')">🎥 La Habana </button>
+            <button id="btn-menu-artemisa" class="btn-siguiente" style="width: 100%; margin: 8px 0;" onclick="lanzarDesdeMenu('artemisa')">🎥 Caimito </button>
+            <button id="btn-menu-bejucal" class="btn-siguiente" style="width: 100%; margin: 8px 0;" onclick="lanzarDesdeMenu('bejucal')">📖 Bejucal </button>
+            
+            <button class="btn-cerrar" style="margin-top: 25px; width: 100%;" onclick="cerrarMenuCuba()">⬅ Volver al Mapa</button>
+        </div>
+    </div>
+
+    <div id="modal-video" class="modal-cristal">
+        <video id="reproductor" controls></video>
+        <button class="btn-cerrar" onclick="cerrarVideo()">⬅ Volver al Mapa</button>
+    </div>
+
+    <div id="pantalla-final" class="pantalla">
+        <img id="fondo-final" class="fondo-slideshow" src="assets/foto_familia1.jpg" alt="Familia">
+        <div class="caja-dialogo">
+            <div id="texto-final" class="texto-narrativa"></div>
+            <button id="btn-final-narrativa" class="btn-siguiente" onclick="avanzarFinal()">Siguiente ➔</button>
+        </div>
+    </div>
+
+    <script>
+        // --- MÚSICA ---
+        let musicaSonando = false;
+        function toggleMusica() {
+            const audio = document.getElementById('musica-fondo');
+            const btn = document.getElementById('btn-musica');
+            if (musicaSonando) { audio.pause(); btn.innerText = "🔇"; musicaSonando = false; } 
+            else { audio.play(); btn.innerText = "🎵"; musicaSonando = true; }
+        }
+
+        // --- HISTORIAS ---
+        const historiaIntro = [
+            "Hace 35 años nació en un lugar de Artemisa",
+            "Específicamente en Caimito del Guayabal",
+            "Un niño, conocido como...",
+            "EL NENE"
+        ];
+
+        const historiaCaimito = [
+            { texto: "Todo comenzó aquí, en Caimito, Artemisa, tierra de patriotas.", img: "assets/foto_caimito1.jpg" },
+            { texto: "Tierra de hombres apuestos (Qué lindo soy, Qué lindo soy).", img: "assets/foto_caimito2.jpg" },
+            { texto: "Tierra de hombres familiares.", img: "assets/foto_caimito3.jpg" },
+            { texto: "Tierra de hombres amorosos.", img: "assets/foto_caimito4.jpg" },
+            { texto: "Tierra de hombres payasos.", img: "assets/foto_caimito6.jpg" },
+            { texto: "Tierra de hombres comilones.", img: "assets/foto_caimito7.jpg" }
+        ];
+
+        const historiaBejucal = [
+            { texto: "La vida lo llevó a forjar nuevos caminos en Bejucal, Mayabeque... Porque dicen por ahí que 'un par de tetas halan más que una yunta de buey'.", img: "assets/foto_bejucal1.jpg" },
+            { texto: "Lo que le dan:", img: "assets/foto_bejucal2.jpg" },
+            { texto: "Lo que él quiere:", img: "assets/foto_bejucal3.jpg" },
+            { texto: "Aquí aprendió a ser cocinero, electricista, pipero, mecánico y carpintero", img: "assets/foto_bejucal4.jpg" },
+            { texto: "Y cómo olvidar su gran obra maestra", img: "assets/foto_bejucal5.jpg" }
+        ];
+
+        const historiaFinal = [
+            { texto: "GRACIAS POR ESTAR SIEMPRE CON NOSOTROS. TE QUEREMOS MUCHO", img: "assets/foto_familia1.jpg" }
+        ];
+
+        let indiceIntro = 0, indiceCaimito = 0, indiceBejucal = 0, indiceFinal = 0;
+
+        function cambiarPantalla(idNueva) {
+            document.querySelectorAll('.pantalla').forEach(p => p.classList.remove('activa'));
+            document.getElementById(idNueva).classList.add('activa');
+        }
+
+        function avanzarIntro() {
+            if (indiceIntro < historiaIntro.length - 1) {
+                indiceIntro++;
+                document.getElementById('texto-intro').innerText = historiaIntro[indiceIntro];
+                if (indiceIntro === historiaIntro.length - 1) {
+                    document.getElementById('btn-intro').style.display = 'none'; 
+                    document.getElementById('pin-cuba-intro').style.display = 'block'; 
+                }
+            }
+        }
+
+        function avanzarCaimito() {
+            if (indiceCaimito < historiaCaimito.length - 1) {
+                indiceCaimito++;
+                document.getElementById('texto-caimito').innerText = historiaCaimito[indiceCaimito].texto;
+                document.getElementById('fondo-caimito').src = historiaCaimito[indiceCaimito].img;
+                if (indiceCaimito === historiaCaimito.length - 1) document.getElementById('btn-caimito').innerText = "Ver Mensajes ➔";
+            } else {
+                cambiarPantalla('pantalla-tributos');
+            }
+        }
+
+        function avanzarBejucal() {
+            if (indiceBejucal < historiaBejucal.length - 1) {
+                indiceBejucal++;
+                document.getElementById('texto-bejucal').innerText = historiaBejucal[indiceBejucal].texto;
+                document.getElementById('fondo-bejucal').src = historiaBejucal[indiceBejucal].img;
+                if (indiceBejucal === historiaBejucal.length - 1) document.getElementById('btn-bejucal').innerText = "Volver al Mapa ➔";
+            } else {
+                cambiarPantalla('pantalla-tributos');
+                document.getElementById('titulo-tributos').style.opacity = '1';
+                
+                videosVistos.bejucal = true;
+                document.getElementById('btn-menu-bejucal').classList.add('btn-completado');
+                document.getElementById('btn-menu-bejucal').innerText = "✅ Bejucal (Completado)";
+                
+                comprobarDesbloqueo();
+            }
+        }
+
+        function avanzarFinal() {
+            if (indiceFinal === historiaFinal.length - 1) {
+                document.getElementById('texto-final').innerText = historiaFinal[indiceFinal].texto;
+                document.getElementById('fondo-final').src = historiaFinal[indiceFinal].img;
+                if (indiceFinal === historiaFinal.length - 1) document.getElementById('btn-final-narrativa').style.display = 'none';
+            }
+        }
+
+        // --- MAPAS INICIALES ---
+        function irAMapaCuba(pinElement) {
+            const pantallaMapa = document.getElementById('pantalla-mapa');
+            pantallaMapa.style.transformOrigin = `${pinElement.style.left} ${pinElement.style.top}`;
+            pantallaMapa.classList.add('zoom-in');
+            setTimeout(() => {
+                cambiarPantalla('pantalla-mapa-cuba');
+                pantallaMapa.classList.remove('zoom-in');
+                pantallaMapa.style.transformOrigin = "center center";
+            }, 1000); 
+        }
+
+        function irACaimito(pinElement) {
+            const pantallaMapaCuba = document.getElementById('pantalla-mapa-cuba');
+            document.getElementById('titulo-cuba').style.opacity = '0';
+            pantallaMapaCuba.style.transformOrigin = `${pinElement.style.left} ${pinElement.style.top}`;
+            pantallaMapaCuba.classList.add('zoom-in');
+            
+            setTimeout(() => {
+                cambiarPantalla('pantalla-caimito');
+                document.getElementById('texto-caimito').innerText = historiaCaimito[0].texto;
+                document.getElementById('fondo-caimito').src = historiaCaimito[0].img;
+                
+                pantallaMapaCuba.classList.remove('zoom-in');
+                pantallaMapaCuba.style.transformOrigin = "center center";
+                document.getElementById('titulo-cuba').style.opacity = '1';
+            }, 1000); 
+        }
+
+        // --- LÓGICA DEL MENÚ DE CUBA Y ZOOM ---
+        function abrirMenuCuba() {
+            document.getElementById('modal-menu-cuba').classList.add('mostrar');
+        }
+
+        function cerrarMenuCuba() {
+            document.getElementById('modal-menu-cuba').classList.remove('mostrar');
+        }
+
+        function lanzarDesdeMenu(destino) {
+            cerrarMenuCuba(); // Cierra el menú visualmente
+            const pinCuba = document.getElementById('pin-cuba-tributos');
+            
+            setTimeout(() => {
+                if(destino === 'habana') verVideo(pinCuba, 'habana', 'assets/video_hijo.mp4');
+                if(destino === 'artemisa') verVideo(pinCuba, 'artemisa', 'assets/video_padre.mp4');
+                if(destino === 'bejucal') irABejucalDirecto(pinCuba);
+            }, 400);
+        }
+
+        function irABejucalDirecto(pinElement) {
+            const pantallaTributos = document.getElementById('pantalla-tributos');
+            document.getElementById('titulo-tributos').style.opacity = '0';
+            pantallaTributos.style.transformOrigin = `${pinElement.style.left} ${pinElement.style.top}`;
+            pantallaTributos.classList.add('zoom-in');
+            
+            setTimeout(() => {
+                cambiarPantalla('pantalla-bejucal');
+                document.getElementById('texto-bejucal').innerText = historiaBejucal[0].texto;
+                document.getElementById('fondo-bejucal').src = historiaBejucal[0].img;
+                
+                pantallaTributos.classList.remove('zoom-in');
+                pantallaTributos.style.transformOrigin = "center center";
+            }, 1000); 
+        }
+
+        // --- TRACKING DE VIDEOS ---
+        const videosVistos = { madrid: false, calabria: false, habana: false, artemisa: false, texas: false, canada: false, bejucal: false };
+
+        function verVideo(pinElement, lugar, rutaVideo) {
+            const pantallaTributos = document.getElementById('pantalla-tributos');
+            document.getElementById('titulo-tributos').style.opacity = '0';
+
+            pantallaTributos.style.transformOrigin = `${pinElement.style.left} ${pinElement.style.top}`;
+            pantallaTributos.classList.add('zoom-in');
+
+            if (musicaSonando) document.getElementById('musica-fondo').pause();
+
+            setTimeout(() => {
+                const modal = document.getElementById('modal-video');
+                const reproductor = document.getElementById('reproductor');
+                
+                reproductor.src = rutaVideo;
+                modal.classList.add('mostrar');
+                reproductor.play();
+
+                videosVistos[lugar] = true;
+                
+                if(lugar !== 'habana' && lugar !== 'artemisa') {
+                    pinElement.style.background = 'green'; 
+                    pinElement.style.animation = 'none';
+                } else {
+                    document.getElementById(`btn-menu-${lugar}`).classList.add('btn-completado');
+                    document.getElementById(`btn-menu-${lugar}`).innerText = `✅ Completado`;
+                }
+
+                comprobarDesbloqueo();
+            }, 1000);
+        }
+
+        function cerrarVideo() {
+            const modal = document.getElementById('modal-video');
+            const reproductor = document.getElementById('reproductor');
+            const pantallaTributos = document.getElementById('pantalla-tributos');
+            
+            modal.classList.remove('mostrar');
+            
+            setTimeout(() => {
+                reproductor.pause();
+                reproductor.src = "";
+                
+                pantallaTributos.classList.remove('zoom-in');
+                document.getElementById('titulo-tributos').style.opacity = '1';
+
+                if (musicaSonando) document.getElementById('musica-fondo').play();
+            }, 500);
+        }
+
+        function comprobarDesbloqueo() {
+            if(videosVistos.habana && videosVistos.artemisa && videosVistos.bejucal) {
+                const pinCuba = document.getElementById('pin-cuba-tributos');
+                pinCuba.style.background = 'green';
+                pinCuba.style.animation = 'none';
+            }
+
+            if (videosVistos.madrid && videosVistos.calabria && videosVistos.habana && videosVistos.artemisa && videosVistos.texas && videosVistos.canada && videosVistos.bejucal) {
+                document.getElementById('btn-final').style.display = 'block'; 
+            }
+        }
+
+        function irAFinal() {
+            cambiarPantalla('pantalla-final');
+            document.getElementById('texto-final').innerText = historiaFinal[0];
+        }
+        
+        // Iniciar
+        document.getElementById('texto-intro').innerText = historiaIntro[0];
+
+    </script>
+</body>
+</html>
