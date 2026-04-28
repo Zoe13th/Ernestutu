@@ -27,8 +27,7 @@
         /* --- CAJAS DE DIÁLOGO --- */
         .caja-dialogo {
             position: absolute; bottom: 10%; width: 80%; max-width: 800px;
-            height: 10%;
-            background: rgba(0, 0, 0, 0.5); border: 2px solid #d4af37; 
+            background: rgba(0, 0, 0, 0.7); border: 2px solid #d4af37; 
             border-radius: 10px; padding: 30px; box-shadow: 0 0 20px rgba(212, 175, 55, 0.3);
             text-align: center; z-index: 100;
         }
@@ -43,7 +42,7 @@
         .texto-narrativa { font-size: 1.5rem; line-height: 1.5; min-height: 80px; }
         
         .btn-siguiente {
-            margin-top: 5px; padding: 10px 30px; font-size: 1.2rem;
+            margin-top: 15px; padding: 10px 30px; font-size: 1.2rem;
             background: #d4af37; color: black; border: none; border-radius: 5px;
             cursor: pointer; font-weight: bold; transition: all 0.2s;
         }
@@ -72,14 +71,13 @@
             100% { transform: scale(1); box-shadow: 0 0 10px red; }
         }
 
-        /* !!! AQUÍ ESTÁ LA SOLUCIÓN A LAS FOTOS !!! */
+        /* --- FONDOS DE FOTOS (AJUSTADOS) --- */
         .fondo-slideshow {
             position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-            /* contain asegura que la foto se vea COMPLETA sin importar su tamaño o forma */
             object-fit: contain; 
-            object-position: center; /* La mantiene bien centrada */
+            object-position: center; 
             z-index: -1; 
-            opacity: 0.75; /* Brillo ajustado para que se vea mejor */
+            opacity: 0.75; 
             transition: opacity 0.5s ease-in-out; 
         }
 
@@ -117,6 +115,45 @@
         }
         #btn-musica:hover { transform: scale(1.05); background: #f0c954; }
 
+        /* ========================================================
+           ADAPTACIÓN RESPONSIVE (PARA CELULARES) 
+           ======================================================== */
+        @media (max-width: 768px) {
+            .caja-dialogo {
+                width: 90%;
+                padding: 15px;
+                bottom: 5%;
+            }
+            .caja-menu {
+                width: 85%;
+                padding: 20px;
+            }
+            .texto-narrativa {
+                font-size: 1.1rem;
+                min-height: 60px;
+            }
+            .btn-siguiente {
+                padding: 8px 20px;
+                font-size: 1rem;
+            }
+            /* Agrandamos un poco los pines para que sea más fácil tocarlos con el dedo */
+            .pin { width: 22px; height: 22px; }
+            .pin-etiqueta { font-size: 0.7rem; width: 90px; }
+            
+            #titulo-cuba, #titulo-tributos {
+                font-size: 1.1rem;
+                top: 2%;
+                padding: 10px;
+            }
+            #reproductor { width: 95%; max-height: 70vh; }
+            
+            #btn-musica {
+                padding: 8px 15px;
+                font-size: 0.9rem;
+                bottom: 10px;
+                right: 10px;
+            }
+        }
     </style>
 </head>
 <body>
@@ -194,7 +231,7 @@
     </div>
 
     <div id="pantalla-final" class="pantalla">
-        <img id="fondo-final" class="fondo-slideshow" src="assets/foto_familia1.jpg" alt="Familia">
+        <img id="fondo-final" class="fondo-slideshow" src="" alt="Familia">
         <div class="caja-dialogo">
             <div id="texto-final" class="texto-narrativa"></div>
             <button id="btn-final-narrativa" class="btn-siguiente" onclick="avanzarFinal()">Siguiente ➔</button>
@@ -232,8 +269,8 @@
             { texto: "La vida lo llevó a forjar nuevos caminos en Bejucal, Mayabeque... Porque dicen por ahí que 'un par de tetas halan más que una yunta de buey'.", img: "assets/foto_bejucal1.jpg" },
             { texto: "Lo que le dan:", img: "assets/foto_bejucal2.jpg" },
             { texto: "Lo que él quiere:", img: "assets/foto_bejucal3.jpg" },
-            { texto: "Aquí aprendió a ser cocinero, electricista, pipero, mecánico y carpintero", img: "assets/foto_bejucal4.jpg" },
-            { texto: "Y cómo olvidar su gran obra maestra", img: "assets/foto_bejucal5.jpg" }
+            { texto: "Aquí aprendió a ser cocinero, electricista, pipero, mecánico y carpintero.", img: "assets/foto_bejucal4.jpg" },
+            { texto: "Y cómo olvidar su gran obra maestra.", img: "assets/foto_bejucal5.jpg" }
         ];
 
         const historiaFinal = [
@@ -287,11 +324,25 @@
             }
         }
 
+        // SOLUCIÓN FINAL APLICADA AQUÍ:
         function avanzarFinal() {
-            if (indiceFinal === historiaFinal.length - 1) {
+            if (indiceFinal < historiaFinal.length - 1) {
+                indiceFinal++;
                 document.getElementById('texto-final').innerText = historiaFinal[indiceFinal].texto;
                 document.getElementById('fondo-final').src = historiaFinal[indiceFinal].img;
-                if (indiceFinal === historiaFinal.length - 1) document.getElementById('btn-final-narrativa').style.display = 'none';
+                if(indiceFinal === historiaFinal.length - 1) {
+                    document.getElementById('btn-final-narrativa').style.display = 'none';
+                }
+            }
+        }
+
+        function irAFinal() {
+            cambiarPantalla('pantalla-final');
+            document.getElementById('texto-final').innerText = historiaFinal[0].texto;
+            document.getElementById('fondo-final').src = historiaFinal[0].img;
+            
+            if(historiaFinal.length === 1) {
+                document.getElementById('btn-final-narrativa').style.display = 'none';
             }
         }
 
@@ -334,7 +385,7 @@
         }
 
         function lanzarDesdeMenu(destino) {
-            cerrarMenuCuba(); // Cierra el menú visualmente
+            cerrarMenuCuba(); 
             const pinCuba = document.getElementById('pin-cuba-tributos');
             
             setTimeout(() => {
@@ -422,11 +473,6 @@
             if (videosVistos.madrid && videosVistos.calabria && videosVistos.habana && videosVistos.artemisa && videosVistos.texas && videosVistos.canada && videosVistos.bejucal) {
                 document.getElementById('btn-final').style.display = 'block'; 
             }
-        }
-
-        function irAFinal() {
-            cambiarPantalla('pantalla-final');
-            document.getElementById('texto-final').innerText = historiaFinal[0];
         }
         
         // Iniciar
