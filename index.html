@@ -24,22 +24,43 @@
         
         .zoom-in { transform: scale(6); opacity: 0; }
 
+        /* --- ARREGLO DE LOS MAPAS PARA QUE LOS PINES NO SE MUEVAN --- */
+        /* Forzamos a que el mapa siempre tenga proporción panorámica (16:9) */
+        #pantalla-mapa, #pantalla-mapa-cuba, #pantalla-tributos { 
+            width: 100vw; 
+            height: 56.25vw; /* Proporción exacta */
+            margin: auto; /* Centrado vertical/horizontal perfecto */
+            top: 0; bottom: 0; left: 0; right: 0;
+            background-size: 100% 100%; 
+            background-image: url('assets/mapa_mundo.jpg'); 
+        }
+        #pantalla-mapa-cuba { 
+            background-image: url('assets/mapa_cuba.jpg'); 
+        }
+        
+        /* Si la pantalla es muy ancha (PC), ajustamos desde la altura */
+        @media (min-aspect-ratio: 16/9) {
+            #pantalla-mapa, #pantalla-mapa-cuba, #pantalla-tributos {
+                height: 100vh;
+                width: 177.77vh; 
+            }
+        }
+
         /* --- CAJAS DE DIÁLOGO --- */
         .caja-dialogo {
-            position: absolute; bottom: 10%; width: 80%; max-width: 800px;
+            position: absolute; bottom: 8%; width: 80%; max-width: 800px;
             background: rgba(0, 0, 0, 0.7); border: 2px solid #d4af37; 
-            border-radius: 10px; padding: 30px; box-shadow: 0 0 20px rgba(212, 175, 55, 0.3);
+            border-radius: 10px; padding: 25px; box-shadow: 0 0 20px rgba(212, 175, 55, 0.3);
             text-align: center; z-index: 100;
         }
         
-        /* Caja especial para el menú centrado */
         .caja-menu {
             background: rgba(0, 0, 0, 0.85); border: 2px solid #d4af37; 
             border-radius: 10px; padding: 30px; box-shadow: 0 0 20px rgba(212, 175, 55, 0.3);
             text-align: center; width: 90%; max-width: 400px;
         }
 
-        .texto-narrativa { font-size: 1.5rem; line-height: 1.5; min-height: 80px; }
+        .texto-narrativa { font-size: 1.5rem; line-height: 1.5; min-height: 60px; }
         
         .btn-siguiente {
             margin-top: 15px; padding: 10px 30px; font-size: 1.2rem;
@@ -49,10 +70,7 @@
         .btn-siguiente:hover { transform: scale(1.05); }
         .btn-completado { background: #28a745 !important; color: white !important; }
 
-        /* --- MAPAS Y PINES --- */
-        #pantalla-mapa, #pantalla-tributos { background-image: url('assets/mapa_mundo.jpg'); }
-        #pantalla-mapa-cuba { background-image: url('assets/mapa_cuba.jpg'); }
-        
+        /* --- PINES --- */
         .pin {
             position: absolute; width: 15px; height: 15px;
             background: red; border-radius: 50%; border: 3px solid white;
@@ -71,17 +89,14 @@
             100% { transform: scale(1); box-shadow: 0 0 10px red; }
         }
 
-        /* --- FONDOS DE FOTOS (AJUSTADOS) --- */
+        /* --- FONDOS DE PANTALLA --- */
         .fondo-slideshow {
             position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-            object-fit: contain; 
-            object-position: center; 
-            z-index: -1; 
-            opacity: 0.75; 
-            transition: opacity 0.5s ease-in-out; 
+            object-fit: contain; object-position: center; 
+            z-index: -1; opacity: 0.75; transition: opacity 0.5s ease-in-out; 
         }
 
-        /* --- MODALES CRISTAL (Video y Menús) --- */
+        /* --- MODALES CRISTAL --- */
         .modal-cristal {
             position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
             background: rgba(15, 10, 0, 0.75); 
@@ -116,43 +131,30 @@
         #btn-musica:hover { transform: scale(1.05); background: #f0c954; }
 
         /* ========================================================
-           ADAPTACIÓN RESPONSIVE (PARA CELULARES) 
+           ADAPTACIÓN CELULARES (RESPONSIVE) 
            ======================================================== */
         @media (max-width: 768px) {
             .caja-dialogo {
-                width: 90%;
-                padding: 15px;
-                bottom: 5%;
+                width: 85%; padding: 15px; bottom: 3%;
             }
             .caja-menu {
-                width: 85%;
-                padding: 20px;
+                width: 80%; padding: 20px;
             }
             .texto-narrativa {
-                font-size: 1.1rem;
-                min-height: 60px;
+                font-size: 1.1rem; /* Textos más pequeños */
+                min-height: auto;
             }
             .btn-siguiente {
-                padding: 8px 20px;
-                font-size: 1rem;
+                margin-top: 10px; padding: 8px 20px; font-size: 1rem;
             }
-            /* Agrandamos un poco los pines para que sea más fácil tocarlos con el dedo */
-            .pin { width: 22px; height: 22px; }
-            .pin-etiqueta { font-size: 0.7rem; width: 90px; }
-            
             #titulo-cuba, #titulo-tributos {
-                font-size: 1.1rem;
-                top: 2%;
-                padding: 10px;
+                font-size: 1.1rem; top: 2%; padding: 8px;
             }
-            #reproductor { width: 95%; max-height: 70vh; }
-            
-            #btn-musica {
-                padding: 8px 15px;
-                font-size: 0.9rem;
-                bottom: 10px;
-                right: 10px;
-            }
+            .pin { width: 12px; height: 12px; } /* Pines más finos */
+            .pin-etiqueta { font-size: 0.65rem; width: 90px; top: -25px; left: -45px; }
+            #reproductor { width: 95%; max-height: 60vh; }
+            .btn-cerrar { font-size: 1rem; padding: 8px 20px; margin-top: 15px; }
+            #btn-musica { font-size: 0.8rem; padding: 8px 15px; bottom: 10px; right: 10px; }
         }
     </style>
 </head>
@@ -324,7 +326,6 @@
             }
         }
 
-        // SOLUCIÓN FINAL APLICADA AQUÍ:
         function avanzarFinal() {
             if (indiceFinal < historiaFinal.length - 1) {
                 indiceFinal++;
